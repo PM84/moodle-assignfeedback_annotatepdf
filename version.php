@@ -19,13 +19,18 @@
  *
  * @package    assignfeedback_annotatepdf
  * @copyright  2026 ISB Bayern
+ * @author     Dr. Peter Mayer
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'assignfeedback_annotatepdf';
-$plugin->version = 2026012700;
-$plugin->requires = 2022112800; // Moodle 4.1.
+$plugin->version = 2026012702;
+$plugin->requires = 2024042200; // Moodle 4.4.
 $plugin->maturity = MATURITY_ALPHA;
-$plugin->release = 'v0.1.0-poc';
+$plugin->release = 'v1.0.0-dev';
+$plugin->dependencies = [
+    'local_gotenberg' => 2026012701,
+    'local_pdfannotate' => 2026012701,
+];

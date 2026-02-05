@@ -1,0 +1,211 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template assignfeedback_annotatepdf/grading_panel
+
+    PDF Annotation Grading Panel.
+
+    MBS-7291: Main grading interface for PDF annotation feedback.
+
+    Context variables required:
+    * containerid - DOM element ID for the container
+    * instanceid - Unique instance identifier
+    * configjson - JSON configuration for JavaScript
+    * readonly - Boolean, whether in read-only mode
+    * showtoolbar - Boolean, whether to show toolbar
+    * showthumbnails - Boolean, whether to show page thumbnails
+    * showquickcomments - Boolean, whether to show quick comments sidebar
+    * tools - Array of tool definitions (name, icon, label, first)
+    * colors - Array of color definitions (color, first)
+    * quickcomments - Array of quick comment objects (id, text, color)
+    * hasquickcomments - Boolean, whether there are quick comments
+    * stamps - Array of stamp objects (id, name, url)
+    * hasstamps - Boolean, whether there are stamps
+    * numpages - Number of pages in PDF
+    * pdfurl - URL to the PDF file
+    * haspdf - Boolean, whether PDF is available
+    * status - Current status (pending, converting, ready, error)
+    * isready - Boolean, status is ready
+    * ispending - Boolean, status is pending
+    * isconverting - Boolean, status is converting
+    * iserror - Boolean, status is error
+    * downloadurl - URL to download annotated PDF
+}}
+<div id="{{containerid}}" class="assignfeedback-annotatepdf-grading" data-region="annotatepdf-grading">
+
+    <div class="annotatepdf-header d-flex justify-content-between align-items-center mb-2">
+        <h4>{{#str}}pluginname, assignfeedback_annotatepdf{{/str}}</h4>
+        <div class="annotatepdf-actions">
+            {{#isready}}
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-action="fullscreen"
+                    title="{{#str}}fullscreen, core{{/str}}">
+                {{#pix}}t/expanded, core{{/pix}}
+            </button>
+            <a href="{{downloadurl}}" class="btn btn-sm btn-outline-primary" data-action="download">
+                {{#pix}}t/download, core{{/pix}}
+                {{#str}}downloadannotated, assignfeedback_annotatepdf{{/str}}
+            </a>
+            {{/isready}}
+        </div>
+    </div>
+
+    {{! Status messages }}
+    {{#ispending}}
+    <div class="alert alert-info">
+        {{#pix}}i/loading, core{{/pix}}
+        {{#str}}conversionpending, assignfeedback_annotatepdf{{/str}}
+    </div>
+    {{/ispending}}
+
+    {{#isconverting}}
+    <div class="alert alert-info">
+        {{#pix}}i/loading, core{{/pix}}
+        {{#str}}generatingpdf, assignfeedback_annotatepdf{{/str}}
+    </div>
+    {{/isconverting}}
+
+    {{#iserror}}
+    <div class="alert alert-danger">
+        {{#pix}}i/warning, core{{/pix}}
+        {{#str}}conversionerror, assignfeedback_annotatepdf{{/str}}
+    </div>
+    {{/iserror}}
+
+    {{#isready}}
+    {{#haspdf}}
+    <div class="annotatepdf-wrapper d-flex">
+        {{! Toolbar }}
+        {{#showtoolbar}}
+        <div class="annotatepdf-toolbar mb-2" data-region="toolbar">
+            <div class="btn-group mr-2" role="group" aria-label="{{#str}}annotations, assignfeedback_annotatepdf{{/str}}">
+                {{#tools}}
+                <button type="button"
+                        class="btn btn-sm btn-outline-secondary tool-btn{{#first}} active{{/first}}"
+                        data-tool="{{name}}"
+                        title="{{label}}">
+                    {{#pix}}{{icon}}, core{{/pix}}
+                </button>
+                {{/tools}}
+            </div>
+
+            <div class="btn-group mr-2" role="group" aria-label="Colors">
+                {{#colors}}
+                <button type="button"
+                        class="btn btn-sm color-btn{{#first}} active{{/first}}"
+                        data-color="{{color}}"
+                        style="background-color: {{color}}; width: 28px; height: 28px; border: 2px solid #ccc;"
+                        title="{{color}}">
+                </button>
+                {{/colors}}
+            </div>
+
+            {{#hasstamps}}
+            <div class="dropdown d-inline-block mr-2">
+                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button"
+                        data-toggle="dropdown" aria-expanded="false">
+                    {{#pix}}i/badge, core{{/pix}}
+                    {{#str}}stamps, assignfeedback_annotatepdf{{/str}}
+                </button>
+                <div class="dropdown-menu stamp-picker">
+                    {{#stamps}}
+                    <a class="dropdown-item stamp-item" href="#" data-stamp-id="{{id}}">
+                        <img src="{{url}}" alt="{{name}}" style="width: 24px; height: 24px;">
+                        {{name}}
+                    </a>
+                    {{/stamps}}
+                </div>
+            </div>
+            {{/hasstamps}}
+        </div>
+        {{/showtoolbar}}
+
+        {{! Main viewer area }}
+        <div class="annotatepdf-viewer-container flex-grow-1" data-region="viewer">
+            {{! PDF viewer will be initialized by JavaScript }}
+            <div class="annotatepdf-canvas-wrapper">
+                <canvas id="pdf-canvas-{{instanceid}}" class="annotatepdf-canvas"></canvas>
+                <canvas id="annotation-canvas-{{instanceid}}" class="annotatepdf-annotation-layer"></canvas>
+            </div>
+
+            {{! Page navigation }}
+            <div class="annotatepdf-navigation d-flex justify-content-center align-items-center mt-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-action="prev-page"
+                        title="{{#str}}previous, core{{/str}}">
+                    {{#pix}}t/left, core{{/pix}}
+                </button>
+                <span class="mx-2">
+                    <span data-region="current-page">1</span> / <span data-region="total-pages">{{numpages}}</span>
+                </span>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-action="next-page"
+                        title="{{#str}}next, core{{/str}}">
+                    {{#pix}}t/right, core{{/pix}}
+                </button>
+            </div>
+        </div>
+
+        {{#showquickcomments}}
+        {{! Quick comments sidebar }}
+        <div class="annotatepdf-quickcomments-sidebar ml-3" data-region="quickcomments" style="width: 250px;">
+            <h5>{{#str}}quickcomments, assignfeedback_annotatepdf{{/str}}</h5>
+
+            <div class="quickcomments-list mb-2">
+                {{#quickcomments}}
+                <div class="quickcomment-item d-flex align-items-center mb-1 p-1 border rounded"
+                     data-id="{{id}}" data-text="{{text}}" data-color="{{color}}">
+                    <span class="quickcomment-color mr-2" style="background-color: {{color}}; width: 16px; height: 16px; border-radius: 50%;"></span>
+                    <span class="quickcomment-text flex-grow-1 small">{{text}}</span>
+                    <button type="button" class="btn btn-sm btn-link p-0 quickcomment-insert"
+                            title="{{#str}}insert, core{{/str}}">
+                        {{#pix}}t/add, core{{/pix}}
+                    </button>
+                </div>
+                {{/quickcomments}}
+                {{^hasquickcomments}}
+                <p class="text-muted small">{{#str}}nocomments, assignfeedback_annotatepdf{{/str}}</p>
+                {{/hasquickcomments}}
+            </div>
+
+            <button type="button" class="btn btn-sm btn-outline-secondary w-100" data-action="add-quickcomment">
+                {{#pix}}t/add, core{{/pix}}
+                {{#str}}addquickcomment, assignfeedback_annotatepdf{{/str}}
+            </button>
+        </div>
+        {{/showquickcomments}}
+    </div>
+
+    {{! Autosave indicator }}
+    <div class="annotatepdf-autosave mt-2" data-region="autosave">
+        <span class="badge badge-secondary autosave-status" data-status="saved">
+            {{#pix}}i/checked, core{{/pix}}
+            <span class="status-text">{{#str}}saved, core{{/str}}</span>
+        </span>
+    </div>
+    {{/haspdf}}
+
+    {{^haspdf}}
+    <div class="alert alert-warning">
+        {{#str}}nofiles, assignfeedback_annotatepdf{{/str}}
+    </div>
+    {{/haspdf}}
+    {{/isready}}
+</div>
+
+{{#js}}
+require(['assignfeedback_annotatepdf/grading'], function(Grading) {
+    Grading.init({{{configjson}}});
+});
+{{/js}}

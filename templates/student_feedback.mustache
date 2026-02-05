@@ -1,0 +1,134 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template assignfeedback_annotatepdf/student_feedback
+
+    Student view for annotated PDF feedback.
+
+    MBS-7291: Read-only view of annotation feedback for students.
+
+    Context variables required:
+    * containerid - DOM element ID for the container
+    * instanceid - Unique instance identifier
+    * configjson - JSON configuration for JavaScript
+    * readonly - Boolean, always true for student view
+    * numpages - Number of pages in PDF
+    * numannotations - Number of annotations
+    * pdfurl - URL to the PDF file
+    * haspdf - Boolean, whether PDF is available
+    * hasannotatedpdf - Boolean, whether annotated PDF exists
+    * status - Current status (pending, converting, ready, error)
+    * isready - Boolean, status is ready
+    * ispending - Boolean, status is pending
+    * isconverting - Boolean, status is converting
+    * iserror - Boolean, status is error
+    * downloadurl - URL to download annotated PDF
+    * timemodified - Human-readable modification time
+}}
+<div id="{{containerid}}" class="assignfeedback-annotatepdf-student" data-region="annotatepdf-student-view">
+
+    <div class="annotatepdf-student-header d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h5 class="mb-1">{{#str}}pluginname, assignfeedback_annotatepdf{{/str}}</h5>
+            <small class="text-muted">
+                {{#str}}annotationcount, assignfeedback_annotatepdf, {{numannotations}}{{/str}}
+            </small>
+        </div>
+        {{#isready}}
+        {{#hasannotatedpdf}}
+        <a href="{{downloadurl}}" class="btn btn-primary" data-action="download">
+            {{#pix}}t/download, core{{/pix}}
+            {{#str}}downloadannotated, assignfeedback_annotatepdf{{/str}}
+        </a>
+        {{/hasannotatedpdf}}
+        {{/isready}}
+    </div>
+
+    {{! Status messages }}
+    {{#ispending}}
+    <div class="alert alert-info">
+        {{#pix}}i/loading, core{{/pix}}
+        {{#str}}conversionpending, assignfeedback_annotatepdf{{/str}}
+    </div>
+    {{/ispending}}
+
+    {{#isconverting}}
+    <div class="alert alert-info">
+        {{#pix}}i/loading, core{{/pix}}
+        {{#str}}generatingpdf, assignfeedback_annotatepdf{{/str}}
+    </div>
+    {{/isconverting}}
+
+    {{#iserror}}
+    <div class="alert alert-danger">
+        {{#pix}}i/warning, core{{/pix}}
+        {{#str}}conversionerror, assignfeedback_annotatepdf{{/str}}
+    </div>
+    {{/iserror}}
+
+    {{#isready}}
+    {{#haspdf}}
+    <div class="annotatepdf-student-viewer border rounded p-3">
+        {{! PDF viewer container (read-only) }}
+        <div class="annotatepdf-viewer-container" data-region="viewer">
+            <div class="annotatepdf-canvas-wrapper text-center">
+                <canvas id="pdf-canvas-{{instanceid}}" class="annotatepdf-canvas"></canvas>
+                <canvas id="annotation-canvas-{{instanceid}}" class="annotatepdf-annotation-layer"></canvas>
+            </div>
+
+            {{! Page navigation }}
+            <div class="annotatepdf-navigation d-flex justify-content-center align-items-center mt-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-action="prev-page"
+                        title="{{#str}}previous, core{{/str}}">
+                    {{#pix}}t/left, core{{/pix}}
+                </button>
+                <span class="mx-3">
+                    <span data-region="current-page">1</span> / <span data-region="total-pages">{{numpages}}</span>
+                </span>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-action="next-page"
+                        title="{{#str}}next, core{{/str}}">
+                    {{#pix}}t/right, core{{/pix}}
+                </button>
+            </div>
+        </div>
+
+        <div class="mt-2 text-muted small">
+            <span class="mr-3">
+                {{#pix}}i/calendar, core{{/pix}}
+                {{timemodified}}
+            </span>
+            <span>
+                {{#pix}}i/report, core{{/pix}}
+                {{numpages}} {{#str}}pages, core{{/str}}
+            </span>
+        </div>
+    </div>
+    {{/haspdf}}
+
+    {{^haspdf}}
+    <div class="alert alert-warning">
+        {{#str}}noannotations, assignfeedback_annotatepdf{{/str}}
+    </div>
+    {{/haspdf}}
+    {{/isready}}
+</div>
+
+{{#js}}
+require(['assignfeedback_annotatepdf/student_view'], function(StudentView) {
+    StudentView.init({{{configjson}}});
+});
+{{/js}}
